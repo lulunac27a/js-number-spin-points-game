@@ -1,733 +1,786 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Color Wheel & Math Cards — 30 Rounds (boardgame.io)</title>
-    <script src="https://unpkg.com/boardgame.io"></script>
-    <style>
-      :root {
-        --red: #ef4444;
-        --blue: #3b82f6;
-        --green: #22c55e;
-        --yellow: #eab308;
-        --bg: #0f172a;
-        --panel: #1e293b;
-        --border: #334155;
-        --text: #f8fafc;
-      }
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Color Wheel & Math Cards — 30 Rounds (boardgame.io)</title>
+        <script src="https://unpkg.com/boardgame.io"></script>
+        <style>
+            :root {
+                --red: #ef4444;
+                --blue: #3b82f6;
+                --green: #22c55e;
+                --yellow: #eab308;
+                --bg: #0f172a;
+                --panel: #1e293b;
+                --border: #334155;
+                --text: #f8fafc;
+            }
 
-      * {
-        box-sizing: border-box;
-        font-family:
-          system-ui,
-          -apple-system,
-          sans-serif;
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
+            * {
+                box-sizing: border-box;
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    sans-serif;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--text);
+                padding: 20px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
 
-      .top-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        max-width: 1200px;
-        width: 100%;
-        margin-bottom: 16px;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
+            .top-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                max-width: 1200px;
+                width: 100%;
+                margin-bottom: 16px;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
 
-      h1 {
-        margin: 0;
-        font-size: 1.4rem;
-      }
+            h1 {
+                margin: 0;
+                font-size: 1.4rem;
+            }
 
-      .round-badge {
-        background: #1e293b;
-        border: 2px solid #38bdf8;
-        color: #38bdf8;
-        padding: 6px 14px;
-        border-radius: 999px;
-        font-weight: 800;
-        font-size: 0.95rem;
-      }
+            .round-badge {
+                background: #1e293b;
+                border: 2px solid #38bdf8;
+                color: #38bdf8;
+                padding: 6px 14px;
+                border-radius: 999px;
+                font-weight: 800;
+                font-size: 0.95rem;
+            }
 
-      .layout {
-        display: grid;
-        grid-template-columns: 1fr 380px;
-        gap: 20px;
-        max-width: 1200px;
-        width: 100%;
-      }
+            .layout {
+                display: grid;
+                grid-template-columns: 1fr 380px;
+                gap: 20px;
+                max-width: 1200px;
+                width: 100%;
+            }
 
-      @media (max-width: 900px) {
-        .layout {
-          grid-template-columns: 1fr;
-        }
-      }
+            @media (max-width: 900px) {
+                .layout {
+                    grid-template-columns: 1fr;
+                }
+            }
 
-      .card-box {
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 16px;
-      }
+            .card-box {
+                background: var(--panel);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 16px;
+            }
 
-      /* Game Over Banner */
-      .gameover-banner {
-        max-width: 1200px;
-        width: 100%;
-        background: linear-gradient(135deg, #1e293b, #0f172a);
-        border: 2px solid #fbbf24;
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 20px;
-        text-align: center;
-        display: none;
-      }
+            /* Game Over Banner */
+            .gameover-banner {
+                max-width: 1200px;
+                width: 100%;
+                background: linear-gradient(135deg, #1e293b, #0f172a);
+                border: 2px solid #fbbf24;
+                border-radius: 12px;
+                padding: 20px;
+                margin-bottom: 20px;
+                text-align: center;
+                display: none;
+            }
 
-      .podium-list {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 12px;
-        margin: 16px 0;
-      }
+            .podium-list {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 12px;
+                margin: 16px 0;
+            }
 
-      .podium-item {
-        background: #0f172a;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 12px;
-      }
+            .podium-item {
+                background: #0f172a;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 12px;
+            }
 
-      .podium-item.first {
-        border-color: #fbbf24;
-        box-shadow: 0 0 15px rgba(251, 191, 36, 0.25);
-      }
+            .podium-item.first {
+                border-color: #fbbf24;
+                box-shadow: 0 0 15px rgba(251, 191, 36, 0.25);
+            }
 
-      /* 24-Space Board Grid */
-      .board-grid {
-        display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        gap: 8px;
-        margin-bottom: 16px;
-      }
+            /* 24-Space Board Grid */
+            .board-grid {
+                display: grid;
+                grid-template-columns: repeat(6, 1fr);
+                gap: 8px;
+                margin-bottom: 16px;
+            }
 
-      .space {
-        border-radius: 8px;
-        padding: 8px 6px;
-        min-height: 76px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        border: 2px solid rgba(255, 255, 255, 0.15);
-        font-weight: 700;
-        font-size: 0.85rem;
-      }
+            .space {
+                border-radius: 8px;
+                padding: 8px 6px;
+                min-height: 76px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                border: 2px solid rgba(255, 255, 255, 0.15);
+                font-weight: 700;
+                font-size: 0.85rem;
+            }
 
-      .space.Red {
-        background: rgba(239, 68, 68, 0.25);
-        border-color: var(--red);
-      }
-      .space.Blue {
-        background: rgba(59, 130, 246, 0.25);
-        border-color: var(--blue);
-      }
-      .space.Green {
-        background: rgba(34, 197, 94, 0.25);
-        border-color: var(--green);
-      }
-      .space.Yellow {
-        background: rgba(234, 179, 8, 0.25);
-        border-color: var(--yellow);
-      }
+            .space.Red {
+                background: rgba(239, 68, 68, 0.25);
+                border-color: var(--red);
+            }
+            .space.Blue {
+                background: rgba(59, 130, 246, 0.25);
+                border-color: var(--blue);
+            }
+            .space.Green {
+                background: rgba(34, 197, 94, 0.25);
+                border-color: var(--green);
+            }
+            .space.Yellow {
+                background: rgba(234, 179, 8, 0.25);
+                border-color: var(--yellow);
+            }
 
-      .space-header {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.75rem;
-        opacity: 0.9;
-      }
+            .space-header {
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.75rem;
+                opacity: 0.9;
+            }
 
-      .tokens {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-        margin-top: 6px;
-      }
+            .tokens {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px;
+                margin-top: 6px;
+            }
 
-      .token {
-        padding: 2px 6px;
-        border-radius: 999px;
-        font-size: 0.7rem;
-        background: #0f172a;
-        border: 1px solid #fff;
-        color: #fff;
-      }
+            .token {
+                padding: 2px 6px;
+                border-radius: 999px;
+                font-size: 0.7rem;
+                background: #0f172a;
+                border: 1px solid #fff;
+                color: #fff;
+            }
 
-      /* Players Panel */
-      .players-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 10px;
-      }
+            /* Players Panel */
+            .players-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 10px;
+            }
 
-      .player-card {
-        background: #0f172a;
-        border: 2px solid var(--border);
-        border-radius: 8px;
-        padding: 10px;
-      }
+            .player-card {
+                background: #0f172a;
+                border: 2px solid var(--border);
+                border-radius: 8px;
+                padding: 10px;
+            }
 
-      .player-card.active {
-        border-color: #38bdf8;
-        box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
-      }
+            .player-card.active {
+                border-color: #38bdf8;
+                box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+            }
 
-      .points {
-        font-size: 1.4rem;
-        font-weight: 800;
-        color: #4ade80;
-        margin: 4px 0;
-      }
+            .points {
+                font-size: 1.4rem;
+                font-weight: 800;
+                color: #4ade80;
+                margin: 4px 0;
+            }
 
-      /* Controls & Wheel */
-      .wheel-display {
-        text-align: center;
-        padding: 16px;
-        border-radius: 10px;
-        background: #0f172a;
-        border: 1px solid var(--border);
-        margin-bottom: 14px;
-      }
+            /* Controls & Wheel */
+            .wheel-display {
+                text-align: center;
+                padding: 16px;
+                border-radius: 10px;
+                background: #0f172a;
+                border: 1px solid var(--border);
+                margin-bottom: 14px;
+            }
 
-      .wheel-result {
-        font-size: 1.5rem;
-        font-weight: 800;
-        margin: 6px 0;
-      }
+            .wheel-result {
+                font-size: 1.5rem;
+                font-weight: 800;
+                margin: 6px 0;
+            }
 
-      .guess-buttons {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        margin: 10px 0 14px;
-      }
+            .guess-buttons {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                margin: 10px 0 14px;
+            }
 
-      button {
-        cursor: pointer;
-        border: none;
-        border-radius: 8px;
-        padding: 10px 12px;
-        font-weight: 700;
-        font-size: 0.9rem;
-        transition:
-          transform 0.1s,
-          opacity 0.15s;
-      }
+            button {
+                cursor: pointer;
+                border: none;
+                border-radius: 8px;
+                padding: 10px 12px;
+                font-weight: 700;
+                font-size: 0.9rem;
+                transition:
+                    transform 0.1s,
+                    opacity 0.15s;
+            }
 
-      button:active:not(:disabled) {
-        transform: scale(0.97);
-      }
-      button:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-      }
+            button:active:not(:disabled) {
+                transform: scale(0.97);
+            }
+            button:disabled {
+                opacity: 0.4;
+                cursor: not-allowed;
+            }
 
-      .btn-Red {
-        background: var(--red);
-        color: white;
-      }
-      .btn-Blue {
-        background: var(--blue);
-        color: white;
-      }
-      .btn-Green {
-        background: var(--green);
-        color: #052e16;
-      }
-      .btn-Yellow {
-        background: var(--yellow);
-        color: #422006;
-      }
+            .btn-Red {
+                background: var(--red);
+                color: white;
+            }
+            .btn-Blue {
+                background: var(--blue);
+                color: white;
+            }
+            .btn-Green {
+                background: var(--green);
+                color: #052e16;
+            }
+            .btn-Yellow {
+                background: var(--yellow);
+                color: #422006;
+            }
 
-      .btn-guess.selected {
-        outline: 3px solid #ffffff;
-        box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-      }
+            .btn-guess.selected {
+                outline: 3px solid #ffffff;
+                box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            }
 
-      .btn-primary {
-        width: 100%;
-        background: #38bdf8;
-        color: #0f172a;
-        font-size: 1rem;
-        padding: 12px;
-        margin-bottom: 8px;
-      }
+            .btn-primary {
+                width: 100%;
+                background: #38bdf8;
+                color: #0f172a;
+                font-size: 1rem;
+                padding: 12px;
+                margin-bottom: 8px;
+            }
 
-      .btn-bonus {
-        width: 100%;
-        background: #a855f7;
-        color: white;
-        font-size: 1rem;
-        padding: 12px;
-        margin-bottom: 8px;
-      }
+            .btn-bonus {
+                width: 100%;
+                background: #a855f7;
+                color: white;
+                font-size: 1rem;
+                padding: 12px;
+                margin-bottom: 8px;
+            }
 
-      .btn-end {
-        width: 100%;
-        background: #475569;
-        color: white;
-      }
+            .btn-end {
+                width: 100%;
+                background: #475569;
+                color: white;
+            }
 
-      .drawn-card {
-        background: #0f172a;
-        border: 2px dashed #64748b;
-        border-radius: 10px;
-        padding: 12px;
-        text-align: center;
-        margin: 12px 0;
-      }
+            .drawn-card {
+                background: #0f172a;
+                border: 2px dashed #64748b;
+                border-radius: 10px;
+                padding: 12px;
+                text-align: center;
+                margin: 12px 0;
+            }
 
-      .card-val {
-        font-size: 1.6rem;
-        font-weight: 900;
-        margin: 4px 0;
-      }
+            .card-val {
+                font-size: 1.6rem;
+                font-weight: 900;
+                margin: 4px 0;
+            }
 
-      .log-box {
-        background: #0f172a;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 10px;
-        height: 210px;
-        overflow-y: auto;
-        font-size: 0.82rem;
-        line-height: 1.45;
-      }
+            .log-box {
+                background: #0f172a;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 10px;
+                height: 210px;
+                overflow-y: auto;
+                font-size: 0.82rem;
+                line-height: 1.45;
+            }
 
-      .log-entry {
-        border-bottom: 1px solid #1e293b;
-        padding: 4px 0;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="top-bar">
-      <h1>🎡 Color Wheel & Math Cards</h1>
-      <div id="round-badge" class="round-badge">Round 1 / 30</div>
-    </div>
-
-    <!-- Game Over Standings -->
-    <div id="gameover-banner" class="gameover-banner">
-      <h2 id="winner-heading" style="margin: 0; color: #fbbf24">
-        🏆 Final Standings (30 Rounds Complete)
-      </h2>
-      <div id="podium-list" class="podium-list"></div>
-      <button
-        onclick="location.reload()"
-        style="background: #fbbf24; color: #0f172a; padding: 10px 24px"
-      >
-        Play Again
-      </button>
-    </div>
-
-    <div class="layout">
-      <!-- Left Column: Board & Players -->
-      <div class="card-box">
-        <div
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-            gap: 6px;
-          "
-        >
-          <strong>24-Space Color Track</strong>
-          <span style="font-size: 0.8rem; color: #94a3b8"
-            >Lap Bonuses: 1st +100% | 2nd +50% | 3rd +25% | 4th +10%</span
-          >
-        </div>
-        <div id="board" class="board-grid"></div>
-
-        <strong>Players (Start: 100 pts)</strong>
-        <div id="players" class="players-grid" style="margin-top: 8px"></div>
-      </div>
-
-      <!-- Right Column: Controls & Log -->
-      <div class="card-box">
-        <div class="wheel-display">
-          <div style="font-size: 0.8rem; color: #94a3b8">WHEEL RESULT</div>
-          <div id="wheel-result" class="wheel-result">Ready to Spin</div>
-          <div id="streak-info" style="font-size: 0.8rem; color: #fbbf24"></div>
+            .log-entry {
+                border-bottom: 1px solid #1e293b;
+                padding: 4px 0;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="top-bar">
+            <h1>🎡 Color Wheel & Math Cards</h1>
+            <div id="round-badge" class="round-badge">Round 1 / 30</div>
         </div>
 
-        <div id="guess-section">
-          <div style="font-size: 0.85rem; font-weight: 700">
-            1. Guess Next Spin Color (2x Card Effect if Right!):
-          </div>
-          <div class="guess-buttons">
-            <button class="btn-Red btn-guess" data-color="Red">Red</button>
-            <button class="btn-Blue btn-guess" data-color="Blue">Blue</button>
-            <button class="btn-Green btn-guess" data-color="Green">
-              Green
+        <!-- Game Over Standings -->
+        <div id="gameover-banner" class="gameover-banner">
+            <h2 id="winner-heading" style="margin: 0; color: #fbbf24">
+                🏆 Final Standings (30 Rounds Complete)
+            </h2>
+            <div id="podium-list" class="podium-list"></div>
+            <button
+                onclick="location.reload()"
+                style="background: #fbbf24; color: #0f172a; padding: 10px 24px"
+            >
+                Play Again
             </button>
-            <button class="btn-Yellow btn-guess" data-color="Yellow">
-              Yellow
-            </button>
-          </div>
         </div>
 
-        <button id="spin-btn" class="btn-primary">
-          2. Spin Color Wheel & Draw Card
-        </button>
-        <button id="bonus-spin-btn" class="btn-bonus" style="display: none">
-          🌟 Bonus Spin (Add & Multiply Only!)
-        </button>
-        <button id="end-turn-btn" class="btn-end" disabled>End Turn</button>
+        <div class="layout">
+            <!-- Left Column: Board & Players -->
+            <div class="card-box">
+                <div
+                    style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 10px;
+                        flex-wrap: wrap;
+                        gap: 6px;
+                    "
+                >
+                    <strong>24-Space Color Track</strong>
+                    <span style="font-size: 0.8rem; color: #94a3b8"
+                        >Lap Bonuses: 1st +100% | 2nd +50% | 3rd +25% | 4th
+                        +10%</span
+                    >
+                </div>
+                <div id="board" class="board-grid"></div>
 
-        <div id="card-display" class="drawn-card">
-          <div style="font-size: 0.75rem; color: #94a3b8">LAST CARD DRAWN</div>
-          <div id="card-label" class="card-val">—</div>
-          <div id="card-detail" style="font-size: 0.8rem; color: #cbd5e1">
-            Make a color guess and spin!
-          </div>
+                <strong>Players (Start: 100 pts)</strong>
+                <div
+                    id="players"
+                    class="players-grid"
+                    style="margin-top: 8px"
+                ></div>
+            </div>
+
+            <!-- Right Column: Controls & Log -->
+            <div class="card-box">
+                <div class="wheel-display">
+                    <div style="font-size: 0.8rem; color: #94a3b8">
+                        WHEEL RESULT
+                    </div>
+                    <div id="wheel-result" class="wheel-result">
+                        Ready to Spin
+                    </div>
+                    <div
+                        id="streak-info"
+                        style="font-size: 0.8rem; color: #fbbf24"
+                    ></div>
+                </div>
+
+                <div id="guess-section">
+                    <div style="font-size: 0.85rem; font-weight: 700">
+                        1. Guess Next Spin Color (2x Card Effect if Right!):
+                    </div>
+                    <div class="guess-buttons">
+                        <button class="btn-Red btn-guess" data-color="Red">
+                            Red
+                        </button>
+                        <button class="btn-Blue btn-guess" data-color="Blue">
+                            Blue
+                        </button>
+                        <button class="btn-Green btn-guess" data-color="Green">
+                            Green
+                        </button>
+                        <button
+                            class="btn-Yellow btn-guess"
+                            data-color="Yellow"
+                        >
+                            Yellow
+                        </button>
+                    </div>
+                </div>
+
+                <button id="spin-btn" class="btn-primary">
+                    2. Spin Color Wheel & Draw Card
+                </button>
+                <button
+                    id="bonus-spin-btn"
+                    class="btn-bonus"
+                    style="display: none"
+                >
+                    🌟 Bonus Spin (Add & Multiply Only!)
+                </button>
+                <button id="end-turn-btn" class="btn-end" disabled>
+                    End Turn
+                </button>
+
+                <div id="card-display" class="drawn-card">
+                    <div style="font-size: 0.75rem; color: #94a3b8">
+                        LAST CARD DRAWN
+                    </div>
+                    <div id="card-label" class="card-val">—</div>
+                    <div
+                        id="card-detail"
+                        style="font-size: 0.8rem; color: #cbd5e1"
+                    >
+                        Make a color guess and spin!
+                    </div>
+                </div>
+
+                <div
+                    style="
+                        font-size: 0.85rem;
+                        font-weight: 700;
+                        margin-bottom: 6px;
+                    "
+                >
+                    Game Log
+                </div>
+                <div id="log" class="log-box"></div>
+            </div>
         </div>
 
-        <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 6px">
-          Game Log
-        </div>
-        <div id="log" class="log-box"></div>
-      </div>
-    </div>
+        <script>
+            const { Client } = boardgameio;
 
-    <script>
-      const { Client } = boardgameio;
+            const COLORS = ["Red", "Blue", "Green", "Yellow"];
+            const BOARD_SIZE = 24;
+            const MAX_ROUNDS = 30;
+            const LAP_BONUSES = [100, 50, 25, 10]; // 1st, 2nd, 3rd, 4th per lap
 
-      const COLORS = ["Red", "Blue", "Green", "Yellow"];
-      const BOARD_SIZE = 24;
-      const MAX_ROUNDS = 30;
-      const LAP_BONUSES = [100, 50, 25, 10]; // 1st, 2nd, 3rd, 4th per lap
+            const BOARD_SPACES = Array.from({ length: BOARD_SIZE }, (_, i) => ({
+                index: i + 1,
+                color: COLORS[i % COLORS.length],
+            }));
 
-      const BOARD_SPACES = Array.from({ length: BOARD_SIZE }, (_, i) => ({
-        index: i + 1,
-        color: COLORS[i % COLORS.length],
-      }));
+            const CARD_DECK = [
+                // Positive Flat (+): total weight 36
+                { type: "add", value: 10, weight: 16, label: "+10" },
+                { type: "add", value: 25, weight: 11, label: "+25" },
+                { type: "add", value: 50, weight: 6, label: "+50" },
+                { type: "add", value: 100, weight: 3, label: "+100" },
 
-      const CARD_DECK = [
-        // Positive Flat (+): total weight 36
-        { type: "add", value: 10, weight: 16, label: "+10" },
-        { type: "add", value: 25, weight: 11, label: "+25" },
-        { type: "add", value: 50, weight: 6, label: "+50" },
-        { type: "add", value: 100, weight: 3, label: "+100" },
+                // Positive Percent (+%): total weight 34
+                { type: "add_pct", value: 10, weight: 15, label: "+10%" },
+                { type: "add_pct", value: 25, weight: 10, label: "+25%" },
+                { type: "add_pct", value: 50, weight: 6, label: "+50%" },
+                { type: "add_pct", value: 100, weight: 3, label: "+100%" },
 
-        // Positive Percent (+%): total weight 34
-        { type: "add_pct", value: 10, weight: 15, label: "+10%" },
-        { type: "add_pct", value: 25, weight: 10, label: "+25%" },
-        { type: "add_pct", value: 50, weight: 6, label: "+50%" },
-        { type: "add_pct", value: 100, weight: 3, label: "+100%" },
+                // Negative Percent (-%): total weight 15
+                { type: "sub_pct", value: 10, weight: 8, label: "-10%" },
+                { type: "sub_pct", value: 25, weight: 5, label: "-25%" },
+                { type: "sub_pct", value: 50, weight: 2, label: "-50%" },
 
-        // Negative Percent (-%): total weight 15
-        { type: "sub_pct", value: 10, weight: 8, label: "-10%" },
-        { type: "sub_pct", value: 25, weight: 5, label: "-25%" },
-        { type: "sub_pct", value: 50, weight: 2, label: "-50%" },
+                // Negative Flat (-): total weight 15
+                { type: "sub", value: 10, weight: 7, label: "-10" },
+                { type: "sub", value: 25, weight: 5, label: "-25" },
+                { type: "sub", value: 50, weight: 2, label: "-50" },
+                { type: "sub", value: 100, weight: 1, label: "-100" },
+            ];
 
-        // Negative Flat (-): total weight 15
-        { type: "sub", value: 10, weight: 7, label: "-10" },
-        { type: "sub", value: 25, weight: 5, label: "-25" },
-        { type: "sub", value: 50, weight: 2, label: "-50" },
-        { type: "sub", value: 100, weight: 1, label: "-100" },
-      ];
+            function drawWeightedCard(random, positiveOnly = false) {
+                const pool = positiveOnly
+                    ? CARD_DECK.filter(
+                          (c) => c.type === "add" || c.type === "add_pct",
+                      )
+                    : CARD_DECK;
 
-      function drawWeightedCard(random, positiveOnly = false) {
-        const pool = positiveOnly
-          ? CARD_DECK.filter((c) => c.type === "add" || c.type === "add_pct")
-          : CARD_DECK;
+                const totalWeight = pool.reduce((sum, c) => sum + c.weight, 0);
+                let roll = random.Number() * totalWeight;
 
-        const totalWeight = pool.reduce((sum, c) => sum + c.weight, 0);
-        let roll = random.Number() * totalWeight;
+                for (const card of pool) {
+                    if (roll < card.weight) return { ...card };
+                    roll -= card.weight;
+                }
+                return { ...pool[0] };
+            }
 
-        for (const card of pool) {
-          if (roll < card.weight) return { ...card };
-          roll -= card.weight;
-        }
-        return { ...pool[0] };
-      }
+            function applyCardMath(
+                currentPoints,
+                card,
+                isGuessRight,
+                isSameColor,
+            ) {
+                let effectiveValue = card.value;
+                const notes = [];
 
-      function applyCardMath(currentPoints, card, isGuessRight, isSameColor) {
-        let effectiveValue = card.value;
-        const notes = [];
+                // 1. Correct Guess Doubling (-50% -> -75% exception)
+                if (isGuessRight) {
+                    if (card.type === "sub_pct" && card.value === 50) {
+                        effectiveValue = 75;
+                        notes.push("Right Guess: -50% becomes -75%!");
+                    } else {
+                        effectiveValue *= 2;
+                        notes.push(
+                            `Right Guess: 2x card (${effectiveValue}${card.type.includes("pct") ? "%" : ""})`,
+                        );
+                    }
+                }
 
-        // 1. Correct Guess Doubling (-50% -> -75% exception)
-        if (isGuessRight) {
-          if (card.type === "sub_pct" && card.value === 50) {
-            effectiveValue = 75;
-            notes.push("Right Guess: -50% becomes -75%!");
-          } else {
-            effectiveValue *= 2;
-            notes.push(
-              `Right Guess: 2x card (${effectiveValue}${card.type.includes("pct") ? "%" : ""})`,
-            );
-          }
-        }
+                // 2. Same-Color Streak Doubling
+                if (isSameColor) {
+                    if (card.type === "sub_pct") {
+                        effectiveValue = Math.min(90, effectiveValue * 2);
+                    } else {
+                        effectiveValue *= 2;
+                    }
+                    notes.push("Same Color: 2x points!");
+                }
 
-        // 2. Same-Color Streak Doubling
-        if (isSameColor) {
-          if (card.type === "sub_pct") {
-            effectiveValue = Math.min(90, effectiveValue * 2);
-          } else {
-            effectiveValue *= 2;
-          }
-          notes.push("Same Color: 2x points!");
-        }
+                // 3. Calculate & Round Down (Floor at 0)
+                let newPoints = currentPoints;
+                if (card.type === "add") {
+                    newPoints = currentPoints + effectiveValue;
+                } else if (card.type === "add_pct") {
+                    newPoints = currentPoints * (1 + effectiveValue / 100);
+                } else if (card.type === "sub") {
+                    newPoints = currentPoints - effectiveValue;
+                } else if (card.type === "sub_pct") {
+                    newPoints = currentPoints * (1 - effectiveValue / 100);
+                }
 
-        // 3. Calculate & Round Down (Floor at 0)
-        let newPoints = currentPoints;
-        if (card.type === "add") {
-          newPoints = currentPoints + effectiveValue;
-        } else if (card.type === "add_pct") {
-          newPoints = currentPoints * (1 + effectiveValue / 100);
-        } else if (card.type === "sub") {
-          newPoints = currentPoints - effectiveValue;
-        } else if (card.type === "sub_pct") {
-          newPoints = currentPoints * (1 - effectiveValue / 100);
-        }
+                newPoints = Math.max(0, Math.floor(newPoints));
+                return { newPoints, effectiveValue, notes };
+            }
 
-        newPoints = Math.max(0, Math.floor(newPoints));
-        return { newPoints, effectiveValue, notes };
-      }
+            const ColorMathBoardGame = {
+                name: "color-wheel-math-game",
 
-      const ColorMathBoardGame = {
-        name: "color-wheel-math-game",
+                setup: ({ ctx }) => {
+                    const players = {};
+                    for (let i = 0; i < ctx.numPlayers; i++) {
+                        players[i] = {
+                            id: i,
+                            name: `Player ${i + 1}`,
+                            points: 100,
+                            position: 0,
+                            lapsCompleted: 0,
+                            lastColor: null,
+                        };
+                    }
 
-        setup: ({ ctx }) => {
-          const players = {};
-          for (let i = 0; i < ctx.numPlayers; i++) {
-            players[i] = {
-              id: i,
-              name: `Player ${i + 1}`,
-              points: 100,
-              position: 0,
-              lapsCompleted: 0,
-              lastColor: null,
+                    return {
+                        players,
+                        selectedGuess: null,
+                        hasSpunMain: false,
+                        bonusSpinsRemaining: 0,
+                        lapFinishers: {},
+                        lastWheelColor: null,
+                        lastCardInfo: null,
+                        logs: [
+                            "Game started! 30 rounds total. Everyone begins with 100 points.",
+                        ],
+                    };
+                },
+
+                turn: {
+                    onBegin: ({ G }) => {
+                        G.selectedGuess = null;
+                        G.hasSpunMain = false;
+                        G.bonusSpinsRemaining = 0;
+                    },
+                },
+
+                // End game after 30 full rounds (numPlayers * 30 turns)
+                endIf: ({ G, ctx }) => {
+                    const totalTurnsAllowed = ctx.numPlayers * MAX_ROUNDS;
+                    if (ctx.turn > totalTurnsAllowed) {
+                        const standings = Object.values(G.players).sort(
+                            (a, b) => b.points - a.points,
+                        );
+                        return { standings };
+                    }
+                },
+
+                moves: {
+                    selectGuess: ({ G }, color) => {
+                        if (G.hasSpunMain) return;
+                        G.selectedGuess = color;
+                    },
+
+                    spinWheel: ({ G, ctx, random }, isBonusSpin = false) => {
+                        const player = G.players[ctx.currentPlayer];
+
+                        if (!isBonusSpin && G.hasSpunMain) return;
+                        if (isBonusSpin && G.bonusSpinsRemaining <= 0) return;
+
+                        const currentRound = Math.ceil(
+                            ctx.turn / ctx.numPlayers,
+                        );
+
+                        // 1. Spin wheel for color
+                        const spunColor = COLORS[random.Die(COLORS.length) - 1];
+                        G.lastWheelColor = spunColor;
+
+                        // 2. Move forward to next space of spunColor
+                        let steps = 0;
+                        let nextPos = player.position;
+                        do {
+                            steps++;
+                            nextPos = (nextPos % BOARD_SIZE) + 1;
+                        } while (BOARD_SPACES[nextPos - 1].color !== spunColor);
+
+                        const crossedLap = player.position + steps > BOARD_SIZE;
+                        player.position = nextPos;
+
+                        // 3. Same Color Check
+                        const isSameColor = player.lastColor === spunColor;
+                        player.lastColor = spunColor;
+
+                        // 4. Color Guess Check (main spin only)
+                        const isGuessRight =
+                            !isBonusSpin && G.selectedGuess === spunColor;
+
+                        // 5. Draw Weighted Card (Bonus spins = Add & Multiply only)
+                        const card = drawWeightedCard(random, isBonusSpin);
+                        const { newPoints, effectiveValue, notes } =
+                            applyCardMath(
+                                player.points,
+                                card,
+                                isGuessRight,
+                                isSameColor,
+                            );
+
+                        const beforePts = player.points;
+                        player.points = newPoints;
+
+                        const sign = card.type.startsWith("add") ? "+" : "-";
+                        const suffix = card.type.endsWith("pct") ? "%" : "";
+                        const displayCard = `${sign}${effectiveValue}${suffix}`;
+
+                        let logMsg = `[R${currentRound}] ${player.name} spun ${spunColor} (+${steps} to #${nextPos}), drew ${card.label}`;
+                        if (notes.length > 0)
+                            logMsg += ` [${notes.join(" | ")}]`;
+                        logMsg += ` -> ${beforePts} to ${player.points} pts.`;
+                        G.logs.unshift(logMsg);
+
+                        // 6. 24-Space Lap Bonus
+                        if (crossedLap) {
+                            player.lapsCompleted += 1;
+                            const lapNum = player.lapsCompleted;
+                            if (!G.lapFinishers[lapNum])
+                                G.lapFinishers[lapNum] = [];
+
+                            const rankIndex = G.lapFinishers[lapNum].length;
+                            G.lapFinishers[lapNum].push(player.id);
+
+                            const bonusPct = LAP_BONUSES[rankIndex] || 10;
+                            const preLapPts = player.points;
+                            player.points = Math.floor(
+                                player.points * (1 + bonusPct / 100),
+                            );
+
+                            G.logs.unshift(
+                                `🏁 ${player.name} finished Lap ${lapNum} in #${rankIndex + 1} place! Bonus +${bonusPct}% (${preLapPts} -> ${player.points} pts)`,
+                            );
+                        }
+
+                        // 7. Update Spin State & Bonus Spin Grant
+                        if (isBonusSpin) {
+                            G.bonusSpinsRemaining -= 1;
+                        } else {
+                            G.hasSpunMain = true;
+                        }
+
+                        if (isSameColor) {
+                            G.bonusSpinsRemaining += 1;
+                            G.logs.unshift(
+                                `✨ Same color (${spunColor}) twice! ${player.name} earned a Positive-Only Bonus Spin!`,
+                            );
+                        }
+
+                        G.lastCardInfo = {
+                            baseLabel: card.label,
+                            finalLabel: displayCard,
+                            detail: notes.length
+                                ? notes.join(" • ")
+                                : `Standard card applied (${beforePts} → ${player.points} pts)`,
+                            isPositive: card.type.startsWith("add"),
+                        };
+                    },
+                },
             };
-          }
 
-          return {
-            players,
-            selectedGuess: null,
-            hasSpunMain: false,
-            bonusSpinsRemaining: 0,
-            lapFinishers: {},
-            lastWheelColor: null,
-            lastCardInfo: null,
-            logs: [
-              "Game started! 30 rounds total. Everyone begins with 100 points.",
-            ],
-          };
-        },
+            const gameClient = Client({
+                game: ColorMathBoardGame,
+                numPlayers: 4,
+            });
 
-        turn: {
-          onBegin: ({ G }) => {
-            G.selectedGuess = null;
-            G.hasSpunMain = false;
-            G.bonusSpinsRemaining = 0;
-          },
-        },
+            gameClient.start();
 
-        // End game after 30 full rounds (numPlayers * 30 turns)
-        endIf: ({ G, ctx }) => {
-          const totalTurnsAllowed = ctx.numPlayers * MAX_ROUNDS;
-          if (ctx.turn > totalTurnsAllowed) {
-            const standings = Object.values(G.players).sort(
-              (a, b) => b.points - a.points,
-            );
-            return { standings };
-          }
-        },
+            // --- UI Rendering ---
+            const roundBadgeEl = document.getElementById("round-badge");
+            const gameoverBannerEl = document.getElementById("gameover-banner");
+            const winnerHeadingEl = document.getElementById("winner-heading");
+            const podiumListEl = document.getElementById("podium-list");
+            const boardEl = document.getElementById("board");
+            const playersEl = document.getElementById("players");
+            const wheelResultEl = document.getElementById("wheel-result");
+            const streakInfoEl = document.getElementById("streak-info");
+            const spinBtn = document.getElementById("spin-btn");
+            const bonusSpinBtn = document.getElementById("bonus-spin-btn");
+            const endTurnBtn = document.getElementById("end-turn-btn");
+            const cardLabelEl = document.getElementById("card-label");
+            const cardDetailEl = document.getElementById("card-detail");
+            const logEl = document.getElementById("log");
+            const guessBtns = document.querySelectorAll(".btn-guess");
 
-        moves: {
-          selectGuess: ({ G }, color) => {
-            if (G.hasSpunMain) return;
-            G.selectedGuess = color;
-          },
+            guessBtns.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    gameClient.moves.selectGuess(btn.dataset.color);
+                });
+            });
 
-          spinWheel: ({ G, ctx, random }, isBonusSpin = false) => {
-            const player = G.players[ctx.currentPlayer];
+            spinBtn.addEventListener("click", () => {
+                gameClient.moves.spinWheel(false);
+            });
 
-            if (!isBonusSpin && G.hasSpunMain) return;
-            if (isBonusSpin && G.bonusSpinsRemaining <= 0) return;
+            bonusSpinBtn.addEventListener("click", () => {
+                gameClient.moves.spinWheel(true);
+            });
 
-            const currentRound = Math.ceil(ctx.turn / ctx.numPlayers);
+            endTurnBtn.addEventListener("click", () => {
+                gameClient.events.endTurn();
+            });
 
-            // 1. Spin wheel for color
-            const spunColor = COLORS[random.Die(COLORS.length) - 1];
-            G.lastWheelColor = spunColor;
+            function render(state) {
+                if (!state) return;
+                const { G, ctx } = state;
+                const isGameOver = Boolean(ctx.gameover);
+                const currentRound = Math.min(
+                    MAX_ROUNDS,
+                    Math.ceil(ctx.turn / ctx.numPlayers),
+                );
+                const activePlayer = G.players[ctx.currentPlayer];
 
-            // 2. Move forward to next space of spunColor
-            let steps = 0;
-            let nextPos = player.position;
-            do {
-              steps++;
-              nextPos = (nextPos % BOARD_SIZE) + 1;
-            } while (BOARD_SPACES[nextPos - 1].color !== spunColor);
+                // Round Counter
+                roundBadgeEl.textContent = isGameOver
+                    ? `Finished (${MAX_ROUNDS} / ${MAX_ROUNDS} Rounds)`
+                    : `Round ${currentRound} / ${MAX_ROUNDS}`;
 
-            const crossedLap = player.position + steps > BOARD_SIZE;
-            player.position = nextPos;
+                // Game Over Standings
+                if (isGameOver) {
+                    gameoverBannerEl.style.display = "block";
+                    const { standings } = ctx.gameover;
+                    const topScore = standings[0].points;
+                    const winners = standings.filter(
+                        (p) => p.points === topScore,
+                    );
+                    winnerHeadingEl.textContent =
+                        winners.length > 1
+                            ? `🏆 Tie Game! Winners: ${winners.map((w) => w.name).join(" & ")} (${topScore.toLocaleString()} pts)`
+                            : `🏆 Winner: ${winners[0].name} with ${topScore.toLocaleString()} points!`;
 
-            // 3. Same Color Check
-            const isSameColor = player.lastColor === spunColor;
-            player.lastColor = spunColor;
-
-            // 4. Color Guess Check (main spin only)
-            const isGuessRight = !isBonusSpin && G.selectedGuess === spunColor;
-
-            // 5. Draw Weighted Card (Bonus spins = Add & Multiply only)
-            const card = drawWeightedCard(random, isBonusSpin);
-            const { newPoints, effectiveValue, notes } = applyCardMath(
-              player.points,
-              card,
-              isGuessRight,
-              isSameColor,
-            );
-
-            const beforePts = player.points;
-            player.points = newPoints;
-
-            const sign = card.type.startsWith("add") ? "+" : "-";
-            const suffix = card.type.endsWith("pct") ? "%" : "";
-            const displayCard = `${sign}${effectiveValue}${suffix}`;
-
-            let logMsg = `[R${currentRound}] ${player.name} spun ${spunColor} (+${steps} to #${nextPos}), drew ${card.label}`;
-            if (notes.length > 0) logMsg += ` [${notes.join(" | ")}]`;
-            logMsg += ` -> ${beforePts} to ${player.points} pts.`;
-            G.logs.unshift(logMsg);
-
-            // 6. 24-Space Lap Bonus
-            if (crossedLap) {
-              player.lapsCompleted += 1;
-              const lapNum = player.lapsCompleted;
-              if (!G.lapFinishers[lapNum]) G.lapFinishers[lapNum] = [];
-
-              const rankIndex = G.lapFinishers[lapNum].length;
-              G.lapFinishers[lapNum].push(player.id);
-
-              const bonusPct = LAP_BONUSES[rankIndex] || 10;
-              const preLapPts = player.points;
-              player.points = Math.floor(player.points * (1 + bonusPct / 100));
-
-              G.logs.unshift(
-                `🏁 ${player.name} finished Lap ${lapNum} in #${rankIndex + 1} place! Bonus +${bonusPct}% (${preLapPts} -> ${player.points} pts)`,
-              );
-            }
-
-            // 7. Update Spin State & Bonus Spin Grant
-            if (isBonusSpin) {
-              G.bonusSpinsRemaining -= 1;
-            } else {
-              G.hasSpunMain = true;
-            }
-
-            if (isSameColor) {
-              G.bonusSpinsRemaining += 1;
-              G.logs.unshift(
-                `✨ Same color (${spunColor}) twice! ${player.name} earned a Positive-Only Bonus Spin!`,
-              );
-            }
-
-            G.lastCardInfo = {
-              baseLabel: card.label,
-              finalLabel: displayCard,
-              detail: notes.length
-                ? notes.join(" • ")
-                : `Standard card applied (${beforePts} → ${player.points} pts)`,
-              isPositive: card.type.startsWith("add"),
-            };
-          },
-        },
-      };
-
-      const gameClient = Client({
-        game: ColorMathBoardGame,
-        numPlayers: 4,
-      });
-
-      gameClient.start();
-
-      // --- UI Rendering ---
-      const roundBadgeEl = document.getElementById("round-badge");
-      const gameoverBannerEl = document.getElementById("gameover-banner");
-      const winnerHeadingEl = document.getElementById("winner-heading");
-      const podiumListEl = document.getElementById("podium-list");
-      const boardEl = document.getElementById("board");
-      const playersEl = document.getElementById("players");
-      const wheelResultEl = document.getElementById("wheel-result");
-      const streakInfoEl = document.getElementById("streak-info");
-      const spinBtn = document.getElementById("spin-btn");
-      const bonusSpinBtn = document.getElementById("bonus-spin-btn");
-      const endTurnBtn = document.getElementById("end-turn-btn");
-      const cardLabelEl = document.getElementById("card-label");
-      const cardDetailEl = document.getElementById("card-detail");
-      const logEl = document.getElementById("log");
-      const guessBtns = document.querySelectorAll(".btn-guess");
-
-      guessBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          gameClient.moves.selectGuess(btn.dataset.color);
-        });
-      });
-
-      spinBtn.addEventListener("click", () => {
-        gameClient.moves.spinWheel(false);
-      });
-
-      bonusSpinBtn.addEventListener("click", () => {
-        gameClient.moves.spinWheel(true);
-      });
-
-      endTurnBtn.addEventListener("click", () => {
-        gameClient.events.endTurn();
-      });
-
-      function render(state) {
-        if (!state) return;
-        const { G, ctx } = state;
-        const isGameOver = Boolean(ctx.gameover);
-        const currentRound = Math.min(
-          MAX_ROUNDS,
-          Math.ceil(ctx.turn / ctx.numPlayers),
-        );
-        const activePlayer = G.players[ctx.currentPlayer];
-
-        // Round Counter
-        roundBadgeEl.textContent = isGameOver
-          ? `Finished (${MAX_ROUNDS} / ${MAX_ROUNDS} Rounds)`
-          : `Round ${currentRound} / ${MAX_ROUNDS}`;
-
-        // Game Over Standings
-        if (isGameOver) {
-          gameoverBannerEl.style.display = "block";
-          const { standings } = ctx.gameover;
-          const topScore = standings[0].points;
-          const winners = standings.filter((p) => p.points === topScore);
-          winnerHeadingEl.textContent =
-            winners.length > 1
-              ? `🏆 Tie Game! Winners: ${winners.map((w) => w.name).join(" & ")} (${topScore.toLocaleString()} pts)`
-              : `🏆 Winner: ${winners[0].name} with ${topScore.toLocaleString()} points!`;
-
-          podiumListEl.innerHTML = standings
-            .map(
-              (p, idx) => `
+                    podiumListEl.innerHTML = standings
+                        .map(
+                            (p, idx) => `
           <div class="podium-item ${idx === 0 ? "first" : ""}">
             <div style="font-size:0.8rem; color:#94a3b8;">#${idx + 1} Place</div>
             <div style="font-weight:800; font-size:1.1rem; margin:2px 0;">${p.name}</div>
@@ -735,43 +788,44 @@
             <div style="font-size:0.75rem; color:#cbd5e1;">Laps Completed: ${p.lapsCompleted}</div>
           </div>
         `,
-            )
-            .join("");
-        } else {
-          gameoverBannerEl.style.display = "none";
-        }
+                        )
+                        .join("");
+                } else {
+                    gameoverBannerEl.style.display = "none";
+                }
 
-        // Render Board
-        boardEl.innerHTML = "";
-        BOARD_SPACES.forEach((space) => {
-          const div = document.createElement("div");
-          div.className = `space ${space.color}`;
+                // Render Board
+                boardEl.innerHTML = "";
+                BOARD_SPACES.forEach((space) => {
+                    const div = document.createElement("div");
+                    div.className = `space ${space.color}`;
 
-          const playersHere = Object.values(G.players).filter(
-            (p) => p.position === space.index,
-          );
-          const tokensHtml = playersHere
-            .map((p) => `<span class="token">P${p.id + 1}</span>`)
-            .join("");
+                    const playersHere = Object.values(G.players).filter(
+                        (p) => p.position === space.index,
+                    );
+                    const tokensHtml = playersHere
+                        .map((p) => `<span class="token">P${p.id + 1}</span>`)
+                        .join("");
 
-          div.innerHTML = `
+                    div.innerHTML = `
           <div class="space-header">
             <span>#${space.index}</span>
             <span>${space.color}</span>
           </div>
           <div class="tokens">${tokensHtml}</div>
         `;
-          boardEl.appendChild(div);
-        });
+                    boardEl.appendChild(div);
+                });
 
-        // Render Players
-        playersEl.innerHTML = "";
-        Object.values(G.players).forEach((p) => {
-          const isTurn =
-            !isGameOver && String(p.id) === String(ctx.currentPlayer);
-          const card = document.createElement("div");
-          card.className = `player-card ${isTurn ? "active" : ""}`;
-          card.innerHTML = `
+                // Render Players
+                playersEl.innerHTML = "";
+                Object.values(G.players).forEach((p) => {
+                    const isTurn =
+                        !isGameOver &&
+                        String(p.id) === String(ctx.currentPlayer);
+                    const card = document.createElement("div");
+                    card.className = `player-card ${isTurn ? "active" : ""}`;
+                    card.innerHTML = `
           <div style="display:flex; justify-content:space-between;">
             <strong>${p.name} ${isTurn ? "◀" : ""}</strong>
             <span style="font-size:0.75rem; color:#94a3b8;">Lap ${p.lapsCompleted}</span>
@@ -781,56 +835,56 @@
             Space: ${p.position === 0 ? "Start" : "#" + p.position} | Last Color: ${p.lastColor || "None"}
           </div>
         `;
-          playersEl.appendChild(card);
-        });
+                    playersEl.appendChild(card);
+                });
 
-        // Wheel & Streak Status
-        wheelResultEl.textContent = G.lastWheelColor || "Ready to Spin";
-        wheelResultEl.style.color = G.lastWheelColor
-          ? `var(--${G.lastWheelColor.toLowerCase()})`
-          : "#fff";
-        streakInfoEl.textContent = isGameOver
-          ? "All 30 rounds completed!"
-          : activePlayer.lastColor
-            ? `${activePlayer.name}'s last color: ${activePlayer.lastColor} (Hit ${activePlayer.lastColor} again for 2x + Bonus Spin!)`
-            : `${activePlayer.name}'s turn`;
+                // Wheel & Streak Status
+                wheelResultEl.textContent = G.lastWheelColor || "Ready to Spin";
+                wheelResultEl.style.color = G.lastWheelColor
+                    ? `var(--${G.lastWheelColor.toLowerCase()})`
+                    : "#fff";
+                streakInfoEl.textContent = isGameOver
+                    ? "All 30 rounds completed!"
+                    : activePlayer.lastColor
+                      ? `${activePlayer.name}'s last color: ${activePlayer.lastColor} (Hit ${activePlayer.lastColor} again for 2x + Bonus Spin!)`
+                      : `${activePlayer.name}'s turn`;
 
-        // Disable controls on Game Over
-        guessBtns.forEach((btn) => {
-          btn.disabled = isGameOver || G.hasSpunMain;
-          btn.classList.toggle(
-            "selected",
-            G.selectedGuess === btn.dataset.color,
-          );
-        });
+                // Disable controls on Game Over
+                guessBtns.forEach((btn) => {
+                    btn.disabled = isGameOver || G.hasSpunMain;
+                    btn.classList.toggle(
+                        "selected",
+                        G.selectedGuess === btn.dataset.color,
+                    );
+                });
 
-        spinBtn.disabled = isGameOver || G.hasSpunMain;
-        if (!isGameOver && G.bonusSpinsRemaining > 0) {
-          bonusSpinBtn.style.display = "block";
-          bonusSpinBtn.textContent = `🌟 Spin Bonus Wheel (${G.bonusSpinsRemaining} left — + & +% Only!)`;
-        } else {
-          bonusSpinBtn.style.display = "none";
-        }
+                spinBtn.disabled = isGameOver || G.hasSpunMain;
+                if (!isGameOver && G.bonusSpinsRemaining > 0) {
+                    bonusSpinBtn.style.display = "block";
+                    bonusSpinBtn.textContent = `🌟 Spin Bonus Wheel (${G.bonusSpinsRemaining} left — + & +% Only!)`;
+                } else {
+                    bonusSpinBtn.style.display = "none";
+                }
 
-        endTurnBtn.disabled =
-          isGameOver || !G.hasSpunMain || G.bonusSpinsRemaining > 0;
+                endTurnBtn.disabled =
+                    isGameOver || !G.hasSpunMain || G.bonusSpinsRemaining > 0;
 
-        // Drawn Card Display
-        if (G.lastCardInfo) {
-          cardLabelEl.textContent = G.lastCardInfo.finalLabel;
-          cardLabelEl.style.color = G.lastCardInfo.isPositive
-            ? "#4ade80"
-            : "#f87171";
-          cardDetailEl.textContent = G.lastCardInfo.detail;
-        }
+                // Drawn Card Display
+                if (G.lastCardInfo) {
+                    cardLabelEl.textContent = G.lastCardInfo.finalLabel;
+                    cardLabelEl.style.color = G.lastCardInfo.isPositive
+                        ? "#4ade80"
+                        : "#f87171";
+                    cardDetailEl.textContent = G.lastCardInfo.detail;
+                }
 
-        // Game Log
-        logEl.innerHTML = G.logs
-          .map((entry) => `<div class="log-entry">${entry}</div>`)
-          .join("");
-      }
+                // Game Log
+                logEl.innerHTML = G.logs
+                    .map((entry) => `<div class="log-entry">${entry}</div>`)
+                    .join("");
+            }
 
-      gameClient.subscribe(render);
-    </script>
-  </body>
+            gameClient.subscribe(render);
+        </script>
+    </body>
 </html>
